@@ -10,15 +10,21 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>:root{
   --navy:#082c61;--blue:#1256a8;--red:#e72137;--ink:#172c48;--muted:#5c6d82;
-  --line:#dce5f0;--bg:#f4f7fc;--white:#fff;--brand-mark:none;
+  --line:#dce5f0;--bg:#f4f7fc;--white:#fff;--surface:#fff;--surface-2:#f0f5fc;--btn-bg:#082c61;--brand-mark:none;
   --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
   --doc-size:15px;
   font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  color:var(--ink);font-synthesis:none
+  color:var(--ink);font-synthesis:none;color-scheme:light
+}
+[data-theme="dark"]{
+  --navy:#eef4fd;--blue:#64a9ff;--red:#ff5264;--ink:#dce7f5;--muted:#8ea4bf;
+  --line:#233650;--bg:#0b1322;--white:#132035;--surface:#132035;--surface-2:#1a2b45;--btn-bg:#1458b8;
+  color-scheme:dark
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#e5edf8;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#e5edf8;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .22s ease,color .22s ease}
+[data-theme="dark"] body{background:#070d18}
 button,input,a{font:inherit}
 button,a{-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
@@ -30,24 +36,28 @@ button:disabled{cursor:default;opacity:.45}
   max-width:570px;min-height:100dvh;margin:0 auto;position:relative;isolation:isolate;
   background:linear-gradient(145deg,#fff 4%,#f4f7fc 55%,#e6edf9 100%);overflow:clip
 }
+[data-theme="dark"] #app{background:linear-gradient(145deg,#0d1728 4%,#0b1322 60%,#09101c 100%)}
 #app::before{
   content:"";position:fixed;inset:0;left:50%;width:min(100%,570px);height:100dvh;
   transform:translateX(-50%);z-index:-1;pointer-events:none;
   background:var(--brand-mark) no-repeat center 46% / min(90%,420px) auto;
   opacity:.09;mix-blend-mode:multiply
 }
+[data-theme="dark"] #app::before{opacity:.04;mix-blend-mode:screen}
 #app::after{
   content:"";position:fixed;z-index:-1;pointer-events:none;bottom:47px;left:50%;
   width:min(100%,570px);height:260px;transform:translateX(-50%);
   background:linear-gradient(151deg,transparent 58%,rgba(255,255,255,.92) 58% 64%,rgba(13,69,151,.2) 64% 72%,rgba(222,28,48,.19) 72% 80%,transparent 80%)
 }
+[data-theme="dark"] #app::after{background:linear-gradient(151deg,transparent 58%,rgba(255,255,255,.07) 58% 64%,rgba(44,126,238,.18) 64% 72%,rgba(235,54,74,.16) 72% 80%,transparent 80%)}
 
 header{
-  position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;
-  padding:calc(14px + var(--safe-top)) 18px 12px;background:rgba(255,255,255,.97);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border-bottom:1px solid #dfe6f0;min-height:64px;box-shadow:0 2px 14px rgba(8,44,97,.05)
+  position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;
+  padding:calc(14px + var(--safe-top)) 16px 12px;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);min-height:64px;box-shadow:0 2px 14px rgba(8,44,97,.05)
 }
+[data-theme="dark"] header{background:rgba(13,22,38,.94);box-shadow:0 2px 16px rgba(0,0,0,.35)}
 header::before{
   content:"";position:absolute;top:0;left:0;right:0;height:3px;pointer-events:none;
   background:linear-gradient(90deg,#ffffff 0 10%,var(--blue) 10% 62%,var(--red) 62% 100%)
@@ -72,36 +82,86 @@ header::before{
 .is-detail .header-logo{display:none}
 
 main{padding:20px 18px calc(92px + var(--safe-bottom))}
-.view-enter{animation:viewIn .2s cubic-bezier(.22,.61,.36,1) both}
+.anim-in-right{animation:slideInRight .25s cubic-bezier(.22,1,.36,1) both}
+.anim-in-left{animation:slideInLeft .23s cubic-bezier(.22,1,.36,1) both}
+.anim-fade,.view-enter{animation:viewIn .22s cubic-bezier(.22,1,.36,1) both}
+@keyframes slideInRight{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes tileIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tileIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{transform:translateX(-130%) skewX(-18deg)}32%,100%{transform:translateX(280%) skewX(-18deg)}}
+@keyframes lbZoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 
 h1,h2,h3,p{margin:0}
 h1{font-size:27px;line-height:1.15;letter-spacing:-.65px;color:var(--navy);font-weight:800}
 h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 .section-title{margin:22px 0 10px;color:var(--navy);position:relative;padding-left:12px;font-size:16px;font-weight:800;letter-spacing:-.15px}
 .section-title:before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3.5px;background:linear-gradient(180deg,var(--blue) 0 50%,var(--red) 50% 100%);border-radius:2px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 10px}
+.section-head .section-title{margin:0}
+.section-link{background:none;border:0;font-size:12.5px;font-weight:750;color:var(--blue);padding:4px 6px;border-radius:8px;white-space:nowrap}
+.home-carousel{
+  display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:2px 2px 6px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none
+}
+.home-carousel::-webkit-scrollbar{display:none}
+.home-photo-card{
+  flex:0 0 68%;scroll-snap-align:start;position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid var(--line);background:var(--surface-2);aspect-ratio:16/10;
+  box-shadow:0 5px 15px rgba(8,44,97,.08);padding:0;text-align:left;transition:transform .14s ease
+}
+.home-photo-card:active{transform:scale(.97)}
+.home-photo-card img{width:100%;height:100%;object-fit:cover;object-position:center 26%;display:block}
+.home-photo-cap{
+  position:absolute;inset:auto 0 0 0;padding:24px 12px 9px;
+  background:linear-gradient(180deg,transparent,rgba(8,24,52,.86));
+  color:#fff;font-size:12.5px;font-weight:750;line-height:1.25
+}
+.home-photo-cap small{display:block;font-weight:500;font-size:10.5px;opacity:.85;margin-top:2px}
 
 .hero{
-  background:#fff;border:1px solid #d5e1f0;border-radius:20px;position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;
   box-shadow:0 12px 28px rgba(8,44,97,.095)
 }
 .hero-banner-wrap{background:#fff;position:relative;overflow:hidden}
 .hero-banner-img{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover}
 .hero-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
-  padding:10px 12px;background:linear-gradient(180deg,#f8fbff,#f1f6fd);
-  border-top:1px solid #e2ebf6
+  display:grid;gap:8px;padding:11px 12px 12px;
+  background:linear-gradient(180deg,#f8fbff,#eff5fd);
+  border-top:1px solid var(--line)
 }
+[data-theme="dark"] .hero-bar{background:linear-gradient(180deg,#16253c,#111d30)}
+.hero-pills-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hero-pill{
-  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:6px 10px;border-radius:10px;background:#fff;border:1px solid #dce6f3;
-  font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap;
-  box-shadow:0 1px 4px rgba(8,44,97,.04);transition:transform .12s ease,border-color .15s ease
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;
+  padding:7px 10px;border-radius:11px;background:var(--surface);border:1px solid var(--line);
+  font-size:12.5px;font-weight:750;color:var(--navy);white-space:nowrap;
+  box-shadow:0 2px 6px rgba(8,44,97,.045);transition:transform .13s ease,border-color .15s ease
 }
-.hero-pill:active{transform:scale(.96);border-color:#b6cde9}
-.hero-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex:none}
+.hero-pill:active{transform:scale(.96);border-color:var(--blue)}
+.hero-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex:none}
 .hero-pill.red .dot{background:var(--red)}
+.hero-cta{
+  position:relative;overflow:hidden;width:100%;min-height:42px;padding:9px 14px;border:0;border-radius:12px;
+  background:linear-gradient(135deg,#082c61 0%,#1256a8 65%,#1a65c4 100%);
+  color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 6px 16px rgba(8,44,97,.22);transition:transform .13s ease
+}
+.hero-cta::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#fff 0 33%,#1a73e8 33% 66%,#e72137 66% 100%)
+}
+.hero-cta::after{
+  content:"";position:absolute;inset:0;width:38%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+  animation:shimmer 6s ease-in-out infinite;pointer-events:none
+}
+.hero-cta:active{transform:scale(.98)}
+.hero-cta-text{font-size:13.5px;font-weight:800;letter-spacing:.1px;padding-left:4px}
+.hero-cta-sub{
+  font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.16);color:#fff;white-space:nowrap
+}
 
 .brand-footer{
   margin-top:24px;padding:16px 12px 4px;text-align:center
@@ -193,11 +253,11 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 }
 
 .primary,.secondary{
-  width:100%;min-height:46px;padding:11px 15px;border:0;border-radius:12px;background:var(--navy);
+  width:100%;min-height:46px;padding:11px 15px;border:0;border-radius:12px;background:var(--btn-bg);
   color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:11px;
   text-align:center;font-size:14px;font-weight:700;transition:transform .12s ease,opacity .15s ease
 }
-.secondary{background:#fff;border:1px solid var(--line);color:var(--navy)}
+.secondary{background:var(--surface);border:1px solid var(--line);color:var(--navy)}
 .primary svg,.secondary svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .notice{font-size:12.5px;color:var(--muted);background:#edf2f8;padding:11px 13px;border-radius:11px;margin:12px 0 0;line-height:1.5}
 
@@ -218,7 +278,15 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 
 /* Editorial articles */
 .editorial{padding:21px 19px;border-radius:17px;font-size:16px}
-.editorial h2{color:var(--navy);font-size:20px;line-height:1.3;margin:25px 0 10px;letter-spacing:-.3px;position:relative;padding-top:14px}
+.editorial h2{color:var(--navy);font-size:20px;line-height:1.3;margin:25px 0 10px;letter-spacing:-.3px;position:relative;padding-top:14px;scroll-margin-top:78px}
+.anchor-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;margin:12px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.anchor-chips::-webkit-scrollbar{display:none}
+.anchor-chip{
+  flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--navy);font-size:12.5px;font-weight:700;
+  box-shadow:0 2px 6px rgba(8,44,97,.045);transition:transform .12s ease,border-color .15s ease
+}
+.anchor-chip:active{transform:scale(.95);border-color:var(--blue)}
 .editorial h2:before{content:"";position:absolute;top:0;left:0;width:30px;height:3px;border-radius:3px;background:#dc2539}
 .editorial h2:first-child{margin-top:0}
 .editorial p{font-size:16px;line-height:1.72;color:#233b56;margin-bottom:13px}
@@ -285,26 +353,41 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 .match{background:#fff0a9;color:#142744;border-radius:3px;padding:0 1px}
 .match.current{background:#ffcf56;outline:2px solid #e59d00}
 
-/* FAQ */
-.faq{display:grid;gap:8px;margin-bottom:14px}
-.faq details{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(15,48,93,.04)}
-.faq summary{cursor:pointer;padding:14px 16px;font-size:14.5px;font-weight:700;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary:after{content:"+";font-size:18px;font-weight:500;color:var(--blue);line-height:1;transition:transform .2s ease}
-.faq details[open] summary:after{transform:rotate(45deg)}
-.faq .faq-body{padding:0 16px 14px;font-size:14px;line-height:1.6;color:#2e4560;border-top:1px solid #eef2f7;padding-top:11px}
+/* FAQ Accordion */
+.faq{display:grid;gap:9px;margin-bottom:14px}
+.faq-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(15,48,93,.04)}
+.faq-q{
+  width:100%;background:none;border:0;padding:14px 16px;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:14.5px;font-weight:700;color:var(--navy)
+}
+.faq-q .plus{
+  width:24px;height:24px;border-radius:8px;background:var(--surface-2);color:var(--blue);
+  display:grid;place-items:center;flex:none;font-size:17px;line-height:1;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),background .2s ease,color .2s ease
+}
+.faq-item.open .faq-q .plus{transform:rotate(45deg);background:#fceff1;color:var(--red)}
+.faq-a-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.22,1,.36,1)}
+.faq-item.open .faq-a-wrap{grid-template-rows:1fr}
+.faq-a-inner{overflow:hidden}
+.faq-a{padding:0 16px 14px;font-size:14px;line-height:1.6;color:var(--ink)}
 
 /* Regions */
 .region-intro{
-  display:flex;align-items:center;gap:15px;position:relative;overflow:hidden;
-  padding:18px 17px;border-radius:17px;border:1px solid #dbe5f1;background:rgba(255,255,255,.96);
+  display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;
+  padding:16px 17px;border-radius:17px;border:1px solid var(--line);background:var(--surface);
   margin-bottom:15px;box-shadow:0 5px 16px rgba(23,58,105,.05)
 }
 .region-intro:after{
   content:"";position:absolute;bottom:-22px;right:-39px;width:160px;height:49px;
   transform:rotate(-19deg);background:linear-gradient(#fff 0 28%,#1359b1 28% 62%,#e52439 62%);pointer-events:none
 }
-.region-total{color:var(--navy);font-size:48px;line-height:1;font-weight:800;letter-spacing:-2.2px;flex-shrink:0}
+.region-badge-ico{
+  width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,#082c61,#1256a8);color:#fff;
+  box-shadow:0 6px 14px rgba(8,44,97,.18)
+}
+.region-badge-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9}
 .region-intro strong{font-size:16px;line-height:1.3;color:var(--navy);display:block;margin-bottom:4px}
 .region-intro p{font-size:13px;line-height:1.48;color:#51647a;position:relative;z-index:1}
 .region-searchwrap{
@@ -384,17 +467,34 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
 .press-outlet{font-size:12.5px;font-weight:700;color:#b91c2e;margin-bottom:4px}
 .press-card h2{font-size:16px;line-height:1.34;color:var(--navy);margin-bottom:8px}
 .press-lead{font-size:13.5px;line-height:1.52;color:var(--muted);margin-bottom:10px}
-.press-thumb{
-  width:100%;border-radius:12px;border:1px solid var(--line);cursor:pointer;
-  display:block;margin:8px 0 10px;background:#f4f7fc
+.press-filters{display:flex;gap:7px;margin:0 0 13px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.press-filters::-webkit-scrollbar{display:none}
+.press-filter{
+  flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:12.5px;font-weight:700;
+  transition:all .16s ease
 }
-.press-details{margin-top:6px}
-.press-details summary{
-  cursor:pointer;font-size:13.5px;font-weight:700;color:var(--blue);list-style:none;
-  display:inline-flex;align-items:center;gap:6px;padding:4px 0
+.press-filter.active{background:var(--btn-bg);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(8,44,97,.18)}
+.press-thumb-wrap{position:relative;margin:8px 0 10px;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:#fff}
+.press-thumb{width:100%;display:block;border:0;margin:0;border-radius:0;background:#fff}
+.zoom-cue{
+  position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:999px;background:rgba(8,44,97,.82);color:#fff;
+  font-size:11px;font-weight:700;backdrop-filter:blur(4px);pointer-events:none
 }
-.press-details summary::-webkit-details-marker{display:none}
-.press-details[open] summary{margin-bottom:8px}
+.zoom-cue svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2}
+.press-acc{margin-top:6px}
+.press-acc-btn{
+  width:100%;background:none;border:0;padding:6px 0;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13.5px;font-weight:750;color:var(--blue)
+}
+.press-acc-ico{display:inline-block;transition:transform .24s cubic-bezier(.22,1,.36,1);font-size:14px}
+.press-acc.open .press-acc-ico{transform:rotate(180deg)}
+.press-acc-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}
+.press-acc.open .press-acc-wrap{grid-template-rows:1fr}
+.press-acc-inner{overflow:hidden}
+.press-text{padding-top:8px}
 .press-text p{font-size:14px;line-height:1.62;color:#233b56;margin-bottom:9px}
 .press-text p:last-child{margin-bottom:0}
 .press-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
@@ -420,7 +520,7 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
   display:none;flex-direction:column;align-items:center;justify-content:center;padding:54px 16px 24px
 }
 .lightbox.open{display:flex}
-.lightbox img{max-width:100%;max-height:72dvh;border-radius:12px;object-fit:contain;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.lightbox img{max-width:100%;max-height:72dvh;border-radius:12px;object-fit:contain;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:lbZoom .22s cubic-bezier(.22,1,.36,1) both}
 .lightbox-cap{color:#eef5fc;font-size:14px;font-weight:700;text-align:center;margin-top:12px;max-width:440px}
 .lightbox-nav{display:flex;gap:10px;margin-top:14px}
 .lightbox-nav.hide{display:none}
@@ -448,17 +548,42 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
   color:#fff;font-size:11.5px;font-weight:700;line-height:1.25
 }
 
+/* Dark theme surfaces */
+[data-theme="dark"] .tile,[data-theme="dark"] .listrow,[data-theme="dark"] .card,[data-theme="dark"] .press-card,
+[data-theme="dark"] .leader-hero,[data-theme="dark"] .leader-name,[data-theme="dark"] .region-list,
+[data-theme="dark"] .region-searchwrap,[data-theme="dark"] .searchbox,[data-theme="dark"] .fontbtn,
+[data-theme="dark"] .toc,[data-theme="dark"] .document,[data-theme="dark"] .fab-top,
+[data-theme="dark"] .cover-frame,[data-theme="dark"] .article-photo,[data-theme="dark"] .empty,[data-theme="dark"] .region-empty{
+  background:var(--surface);border-color:var(--line)
+}
+[data-theme="dark"] .bar{background:rgba(13,22,38,.96);border-color:var(--line)}
+[data-theme="dark"] .iconbtn,[data-theme="dark"] .clearbtn,[data-theme="dark"] .notice{background:var(--surface-2);color:var(--ink)}
+[data-theme="dark"] .tile .glyph,[data-theme="dark"] .listrow .glyph,[data-theme="dark"] .region-pin,[data-theme="dark"] .navitem.active .navpill{background:rgba(94,164,255,.16);color:var(--blue)}
+[data-theme="dark"] .tile[data-go="press"] .glyph,[data-theme="dark"] .docgrid .glyph{background:rgba(255,82,100,.16);color:var(--red)}
+[data-theme="dark"] .editorial p,[data-theme="dark"] .press-text p,[data-theme="dark"] .region-intro p,[data-theme="dark"] .leader-name .eyebrow{color:#c5d6eb}
+[data-theme="dark"] .policy-directions section,[data-theme="dark"] .article-document,[data-theme="dark"] .press-link,[data-theme="dark"] .rpill{
+  background:var(--surface-2);border-color:var(--line);color:var(--ink)
+}
+[data-theme="dark"] .rpill.rt{background:rgba(255,82,100,.14);border-color:rgba(255,82,100,.3);color:#ff7a87}
+[data-theme="dark"] .press-tag{background:rgba(94,164,255,.18);color:var(--blue)}
+[data-theme="dark"] .press-outlet{color:#ff7a87}
+[data-theme="dark"] .qfield input,[data-theme="dark"] .qfield select,[data-theme="dark"] .qfield textarea{
+  background:var(--surface-2);border-color:var(--line);color:var(--ink)
+}
+[data-theme="dark"] .region-item{border-color:var(--line)}
+[data-theme="dark"] .toast{background:#1c3254}
+
 @media(max-width:350px){
   main,header{padding-left:12px;padding-right:12px}
-  .hero-bar{padding:8px 9px;gap:5px}
-  .hero-pill{font-size:11px;padding:5px 7px}
+  .hero-bar{padding:9px;gap:6px}
+  .hero-pill{font-size:11.5px;padding:6px 7px}
   .tile{padding:11px}.tile strong{font-size:14px}
-  .region-intro{gap:12px;padding:15px 13px}.region-total{font-size:40px}
+  .region-intro{gap:12px;padding:14px 13px}
 }
 @media(min-width:650px){#app{box-shadow:0 0 60px rgba(16,47,96,.12)}}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .view-enter,.tile.stagger,.toast{animation:none!important}
+  .view-enter,.anim-in-right,.anim-in-left,.anim-fade,.tile.stagger,.toast,.hero-cta::after,.lightbox img{animation:none!important}
   *{transition:none!important}
 }</style>
 </head>
@@ -468,6 +593,7 @@ h2{font-size:16px;line-height:1.3;color:var(--navy);letter-spacing:-.1px}
   <button class="iconbtn back" id="back" aria-label="Назад"></button>
   <img class="logo header-logo" src="./logo.webp" alt="Эмблема партии">
   <div class="headtext"><div class="title">Партия «Семья»</div><div class="sub" id="headerSub">Навигатор</div></div>
+  <button class="iconbtn" id="themeBtn" aria-label="Сменить тему"></button>
   <button class="iconbtn" id="home" aria-label="Главное меню"></button>
   <div class="progress-bar" id="progress" aria-hidden="true"></div>
 </header>
@@ -503,7 +629,11 @@ const icons={
   tg:'<path d="m3 10 18-7-4 18-6-5-3 3 1-7 9-6-11 5z"/>',
   copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>',
   up:'<path d="m18 15-6-6-6 6"/>',
-  check:'<path d="m5 13 4 4L19 7"/>'
+  check:'<path d="m5 13 4 4L19 7"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',
+  zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4m0-11-6.8 4"/>'
 };
 const svg=(k)=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${icons[k]||icons.about}</svg>`;
 const names={home:'Навигатор',about:'О партии',leader:'Лидер партии',docs:'Документы',program:'Программа партии',charter:'Устав партии',regions:'Регионы',press:'Партия в СМИ',media:'Медиатека',question:'Задать вопрос',contacts:'Контакты'};
@@ -524,7 +654,7 @@ const links={
   anoYt:'https://www.youtube.com/channel/UC-0-O2WQFhB773lAwTndRfQ'
 };
 const app=document.querySelector('#app'), view=document.querySelector('#view'), progressEl=document.querySelector('#progress'), fabTop=document.querySelector('#fabTop');
-let current='home', previous=[], firstHome=true;
+let current='home', previous=[], scrollPos={}, firstHome=true, pressFilter='all';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normRu=x=>x.toLocaleLowerCase('ru').replaceAll('ё','е');
 const tg=()=>{const w=window.Telegram?.WebApp;return w&&w.platform&&w.platform!=='unknown'?w:null};
@@ -535,14 +665,16 @@ const row=(id,desc='')=>`<button class="listrow" data-go="${id}"><span class="gl
 const ext=(label,url,icon='external',secondary=false)=>`<a class="${secondary?'secondary':'primary'}" href="${esc(url)}" data-link="${esc(url)}">${svg(icon)} ${esc(label)}</a>`;
 const heading=(id,sub='')=>`<div class="detail-title"><h1>${names[id]}</h1>${sub?`<div class="eyebrow">${sub}</div>`:''}</div>`;
 
+const HOME_REG_PICKS=[13,0,6,12,10,19];
 function home(){
-  const html=`<section class="hero"><div class="hero-banner-wrap"><img class="hero-banner-img" src="${HERO_BANNER}" alt="Партия «Семья» — Мы вместе — мы сила · Россия"></div><div class="hero-bar"><button class="hero-pill" data-go="regions"><span class="dot"></span>${REGIONS_DATA.length} регионов</button><button class="hero-pill red" data-go="press"><span class="dot"></span>${PRESS_ITEMS.length} СМИ</button><button class="hero-pill" data-go="about"><span class="dot"></span>Съезд · 01.11.2026</button></div></section><h2 class="section-title">О партии</h2><div class="grid">${tile('about','Миссия и цели',0)}${tile('leader','Ирина Эмирова',1)}${tile('regions',REGIONS_DATA.length+' территорий',2)}${tile('press',PRESS_ITEMS.length+' публикаций',3)}</div><h2 class="section-title">Документы</h2><div class="grid docgrid">${tile('program',DOCS.program.numPages+' страниц',4)}${tile('charter',DOCS.charter.numPages+' страниц',5)}</div><h2 class="section-title">Медиа и связь</h2><div class="stack">${row('media','Съезд и 20 регионов России')}${row('question','Частые вопросы и обращение')}${row('contacts','Сайт, телефон, почта и соцсети')}</div><footer class="brand-footer"><div class="brand-footer-line"></div><p>Одна семья · Одна страна · Одно будущее</p></footer>`;
+  const carousel=HOME_REG_PICKS.filter(i=>REGIONS_GALLERY[i]).map(i=>{const g=REGIONS_GALLERY[i];return `<button type="button" class="home-photo-card" data-rgal="${i}"><img src="${g.src}" alt="${esc(g.region)}" loading="lazy"><div class="home-photo-cap">${esc(g.region)}<small>Наши люди в регионах</small></div></button>`}).join('');
+  const html=`<section class="hero"><div class="hero-banner-wrap"><img class="hero-banner-img" src="${HERO_BANNER}" alt="Партия «Семья» — Мы вместе — мы сила · Россия"></div><div class="hero-bar"><div class="hero-pills-row"><button class="hero-pill" data-go="regions"><span class="dot"></span>Регионы</button><button class="hero-pill red" data-go="press"><span class="dot"></span>Публикации в СМИ</button></div><button class="hero-cta" data-go="about"><span class="hero-cta-text">Мы вместе — Мы сила!</span><span class="hero-cta-sub">О нас ›</span></button></div></section><h2 class="section-title">О партии</h2><div class="grid">${tile('about','Кто мы и наши цели',0)}${tile('leader','Ирина Эмирова',1)}${tile('regions','ВКонтакте и Rutube',2)}${tile('press','Публикации',3)}</div><div class="section-head"><h2 class="section-title">Наши люди в регионах</h2><button type="button" class="section-link" data-go="media">Все фото →</button></div><div class="home-carousel" aria-label="Наши люди в регионах">${carousel}</div><h2 class="section-title">Документы</h2><div class="grid docgrid">${tile('program',DOCS.program.numPages+' страниц',4)}${tile('charter',DOCS.charter.numPages+' страниц',5)}</div><h2 class="section-title">Медиа и связь</h2><div class="stack">${row('media','Съезд и наши люди в регионах')}${row('question','Частые вопросы и обращение')}${row('contacts','Сайт, телефон, почта и соцсети')}</div><footer class="brand-footer"><div class="brand-footer-line"></div><p>Одна семья · Одна страна · Одно будущее</p></footer>`;
   firstHome=false;
   return html;
 }
 
-function article(){return `<div class="detail-title"><h1>Партия «Семья»</h1></div><img class="cover" alt="О партии Семья" src="${ABOUT_COVER}">`+`<article class="card article editorial party-article">
-  <h2>Кто мы</h2>
+function article(){return `<div class="detail-title"><h1>Партия «Семья»</h1></div><img class="cover" alt="О партии Семья" src="${ABOUT_COVER}"><div class="anchor-chips"><button type="button" class="anchor-chip" data-jump="sec-who">Кто мы</button><button type="button" class="anchor-chip" data-jump="sec-goals">8 направлений</button><button type="button" class="anchor-chip" data-jump="sec-story">Как появилась «Семья»</button><button type="button" class="anchor-chip" data-jump="sec-docs">Документы</button></div>`+`<article class="card article editorial party-article">
+  <h2 id="sec-who">Кто мы</h2>
   <p>Мы убеждены, что крепкое общество начинается с человеческих отношений. С того, как мы относимся к своим близким, соседям, коллегам и людям, которым необходима наша помощь.</p>
   <p>Для нас семья — это не только родственные связи. Это доверие, взаимное уважение, забота, преемственность поколений и ответственность друг за друга.</p>
   <p>Мы хотим жить в стране, где человек не остаётся один перед жизненными трудностями, где люди готовы объединяться для решения общих проблем, а общественные инициативы находят поддержку государства.</p>
@@ -555,7 +687,7 @@ function article(){return `<div class="detail-title"><h1>Партия «Семь
   <p>Именно поэтому в программе партии уделяется особое внимание развитию местного самоуправления, поддержке гражданских инициатив, общественных объединений и созданию условий для их взаимодействия с государственными институтами.</p>
   <p>Мы хотим, чтобы опыт и предложения людей, непосредственно сталкивающихся с той или иной проблемой, учитывались при разработке муниципальных программ, региональных решений и федеральных законов.</p>
 
-  <h2>Наши цели и направления работы</h2>
+  <h2 id="sec-goals">Наши цели и направления работы</h2>
   <p>Основная цель партии — укрепление семейных и общественных связей, развитие культуры взаимопомощи, доверия и ответственности людей друг за друга.</p>
   <p>Эта идея находит отражение в восьми направлениях нашей программы.</p>
   <div class="policy-directions">
@@ -575,7 +707,7 @@ function article(){return `<div class="detail-title"><h1>Партия «Семь
   <p>Для нас создание политической партии — возможность продолжить эту работу на уровне принятия решений.</p>
   <p>Мы ставим перед собой задачу представлять интересы граждан в органах государственной власти и местного самоуправления, участвовать в выборах, привлекать к разработке предложений специалистов и учитывать практический опыт общественных организаций и жителей регионов.</p>
 
-  <h2>Как появилась «Семья»</h2>
+  <h2 id="sec-story">Как появилась «Семья»</h2>
   <p>Инициатором, идейным вдохновителем и лидером партии стала <a class="text-link" href="https://emirova.ru/author" data-link="https://emirova.ru/author">Ирина Эмирова</a> — общественный деятель, автор и исполнитель собственных песен, основатель и руководитель <a class="text-link" href="https://emirova.ru/ano" data-link="https://emirova.ru/ano">Автономной некоммерческой организации «Праздник с любовью»</a>, реализующей культурно-патриотические программы для защитников Отечества, ветеранов, участников СВО и членов их семей, действующей при поддержке Министерства обороны РФ, Вооруженных сил РФ, ВМФ РФ, МВД, ВНГ РФ и Росгвардии, руководитель Всероссийских проектов «Слава защитникам России» и <a class="text-link" href="https://emirova.ru/ano" data-link="https://emirova.ru/ano">«Мы вместе — Мы сила»</a>.</p>
   <p>Создание партии «Семья» стало естественным продолжением этой общественной работы, в основе которой — взаимопомощь, забота о людях и ответственность друг за друга.</p>
   <p>Идея создания партии нашла отклик в разных уголках страны. Началась работа организационного комитета, подготовка программных документов и учредительного съезда.</p>
@@ -583,13 +715,13 @@ function article(){return `<div class="detail-title"><h1>Партия «Семь
 
   <figure class="article-photo"><img loading="lazy" src="${ALBUM_COVER}" alt="Обложка фотоальбома учредительного съезда партии «Семья»"><figcaption>Учредительный съезд партии «Семья», Москва, 1 ноября 2026 года</figcaption></figure>
 
-  <h2>Документы и разделы</h2>
+  <h2 id="sec-docs">Документы и разделы</h2>
   <p>Подробнее ознакомиться с принципами деятельности партии, её целями, задачами и способами их реализации можно в программе и уставе.</p>
   <div class="article-docs">
     <button class="article-document" data-go="program"><div>Программа политической партии «Семья»<span>${DOCS.program.numPages} страниц · читать документ</span></div>${svg('chev')}</button>
     <button class="article-document" data-go="charter"><div>Устав политической партии «Семья»<span>${DOCS.charter.numPages} страниц · читать документ</span></div>${svg('chev')}</button>
     <button class="article-document" data-go="leader"><div>Лидер партии — Ирина Эмирова<span>Общественная работа и история создания</span></div>${svg('chev')}</button>
-    <button class="article-document" data-go="regions"><div>Регионы партии<span>${REGION_NAMES.length} территорий в перечне</span></div>${svg('chev')}</button>
+    <button class="article-document" data-go="regions"><div>Регионы партии<span>Площадки по всей стране</span></div>${svg('chev')}</button>
   </div>
 </article>`}
 
@@ -622,17 +754,30 @@ function documentView(id){
   return heading(id,`${d.numPages} страниц · текст документа`)+`<div class="doc-toolbar"><div class="searchbox"><label class="sr" for="search">Поиск по документу</label><input id="search" type="search" placeholder="Поиск по тексту" autocomplete="off"><button class="clearbtn hide" id="searchclear" type="button" aria-label="Очистить поиск">✕</button></div><div class="fontctl" aria-label="Размер шрифта"><button class="fontbtn" type="button" data-font="-1" aria-label="Уменьшить шрифт">А−</button><button class="fontbtn" type="button" data-font="1" aria-label="Увеличить шрифт">А+</button></div></div><div class="searchbar"><p class="searchstatus" id="searchstatus" aria-live="polite"></p><div class="searchnav hide" id="searchnav"><button type="button" id="prevMatch" aria-label="Предыдущее совпадение">←</button><button type="button" id="nextMatch" aria-label="Следующее совпадение">→</button></div></div><details class="toc" id="toc"><summary>Оглавление</summary>${toc.map(([aid,label])=>`<button type="button" data-jump="${aid}">${esc(label)}</button>`).join('')}</details><div class="document" id="document">${html}</div>`
 }
 
-function media(){return heading('media','Съезд и фото команд из регионов')+`<div class="cover-frame"><img class="cover album" src="${ALBUM_COVER}" alt="Учредительный съезд партии «Семья»"></div><section class="card"><div class="media-meta">Москва · 1 ноября 2026 года</div><h2>Учредительный съезд</h2><p>Фотоальбом и видеорепортаж с первого учредительного съезда политической партии «Семья».</p>${ext('Открыть фотоальбом съезда',links.album,'media')}${ext('Смотреть видео со съезда',links.video,'play',true)}${ext('Публикации в Telegram-канале',links.channel,'tg',true)}</section><h2 class="section-title">Наши люди в регионах (${REGIONS_GALLERY.length})</h2><p class="eyebrow" style="margin-top:-2px">Нажмите на фото, чтобы открыть на весь экран и листать галерею.</p><div class="reg-gal-grid">${REGIONS_GALLERY.map((g,i)=>`<button type="button" class="reg-gal-card" data-rgal="${i}"><img src="${g.src}" alt="${esc(g.region)}" loading="lazy"><div class="reg-gal-cap">${esc(g.region)}</div></button>`).join('')}</div><button class="secondary" style="margin-top:12px" data-go="question">${svg('question')} Прислать фото своего региона</button><section class="card"><h2>Видеоканал на YouTube</h2><p>Официальный YouTube-канал партии «Семья» — видео со съезда, выступления и репортажи.</p>${ext('Открыть канал на YouTube',links.youtube,'play',true)}</section>`}
+function media(){return heading('media','Съезд и фото команд из регионов')+`<div class="cover-frame"><img class="cover album" src="${ALBUM_COVER}" alt="Учредительный съезд партии «Семья»"></div><section class="card"><div class="media-meta">Москва · 1 ноября 2026 года</div><h2>Учредительный съезд</h2><p>Фотоальбом и видеорепортаж с первого учредительного съезда политической партии «Семья».</p>${ext('Открыть фотоальбом съезда',links.album,'media')}${ext('Смотреть видео со съезда',links.video,'play',true)}${ext('Публикации в Telegram-канале',links.channel,'tg',true)}</section><h2 class="section-title">Наши люди в регионах</h2><p class="eyebrow" style="margin-top:-2px">Нажмите на фото, чтобы открыть на весь экран и листать галерею.</p><div class="reg-gal-grid">${REGIONS_GALLERY.map((g,i)=>`<button type="button" class="reg-gal-card" data-rgal="${i}"><img src="${g.src}" alt="${esc(g.region)}" loading="lazy"><div class="reg-gal-cap">${esc(g.region)}</div></button>`).join('')}</div><button class="secondary" style="margin-top:12px" data-go="question">${svg('question')} Прислать фото своего региона</button><section class="card"><h2>Видеоканал на YouTube</h2><p>Официальный YouTube-канал партии «Семья» — видео со съезда, выступления и репортажи.</p>${ext('Открыть канал на YouTube',links.youtube,'play',true)}</section>`}
 
 function empty(id,msg,icon){return heading(id)+`<div class="empty">${svg(icon)}<div>${msg}</div></div>`}
 
-function contacts(){return heading('contacts')+`<div class="stack"><a class="listrow" href="${links.site}" data-link="${links.site}"><span class="glyph">${svg('about')}</span><span class="rowtext"><strong>Официальный сайт партии</strong><small>emirova.ru/semya</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="tel:+79812105017"><span class="glyph">${svg('contacts')}</span><span class="rowtext"><strong>Телефон</strong><small>+7 (981) 210-50-17</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="mailto:partiyarus_semya@mail.ru"><span class="glyph">${svg('mail')}</span><span class="rowtext"><strong>Электронная почта</strong><small>partiyarus_semya@mail.ru</small></span><span class="chev">${svg('chev')}</span></a><button class="listrow" data-copy="г. Москва, ул. Новослободская, д. 73, стр. 1, помещ. 1/5/1"><span class="glyph">${svg('regions')}</span><span class="rowtext"><strong>Адрес</strong><small>г. Москва, ул. Новослободская, д. 73, стр. 1, помещ. 1/5/1</small></span><span class="chev">${svg('copy')}</span></button></div>${ext('Канал в Telegram',links.channel,'tg')}${ext('Сообщество ВКонтакте',links.vk,'external',true)}${ext('Канал на YouTube',links.youtube,'play',true)}<h2 class="section-title">АНО «Праздник с любовью»</h2><div class="stack"><a class="listrow" href="${links.anoApp}" data-link="${links.anoApp}"><span class="glyph" style="background:#fceff1;color:#c7293b">${svg('home')}</span><span class="rowtext"><strong>Навигатор АНО «Праздник с любовью»</strong><small>t.me/ano_prazdnik_bot/app · Мини-приложение</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoSite}" data-link="${links.anoSite}"><span class="glyph">${svg('about')}</span><span class="rowtext"><strong>Сайт АНО «Праздник с любовью»</strong><small>emirova.ru/ano</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoTg}" data-link="${links.anoTg}"><span class="glyph">${svg('tg')}</span><span class="rowtext"><strong>Telegram-канал АНО</strong><small>Новости концертов и проектов</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoVk}" data-link="${links.anoVk}"><span class="glyph">${svg('external')}</span><span class="rowtext"><strong>ВКонтакте АНО</strong><small>vk.ru/prazdnik_s_lubovyu</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoYt}" data-link="${links.anoYt}"><span class="glyph">${svg('play')}</span><span class="rowtext"><strong>YouTube-канал АНО</strong><small>Выступления и репортажи</small></span><span class="chev">${svg('chev')}</span></a></div>`}
+function contacts(){
+  const shareUrl='https://t.me/share/url?url='+encodeURIComponent(links.channel)+'&text='+encodeURIComponent('Партия «Семья» — Мы вместе — Мы сила!');
+  return heading('contacts')+`<div class="stack"><a class="listrow" href="${links.site}" data-link="${links.site}"><span class="glyph">${svg('about')}</span><span class="rowtext"><strong>Официальный сайт партии</strong><small>emirova.ru/semya</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="tel:+79812105017"><span class="glyph">${svg('contacts')}</span><span class="rowtext"><strong>Телефон</strong><small>+7 (981) 210-50-17</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="mailto:partiyarus_semya@mail.ru"><span class="glyph">${svg('mail')}</span><span class="rowtext"><strong>Электронная почта</strong><small>partiyarus_semya@mail.ru</small></span><span class="chev">${svg('chev')}</span></a><button class="listrow" data-copy="г. Москва, ул. Новослободская, д. 73, стр. 1, помещ. 1/5/1" data-copy-msg="Адрес скопирован"><span class="glyph">${svg('regions')}</span><span class="rowtext"><strong>Адрес</strong><small>г. Москва, ул. Новослободская, д. 73, стр. 1, помещ. 1/5/1</small></span><span class="chev">${svg('copy')}</span></button></div><div class="grid" style="margin-top:11px"><button type="button" class="secondary" style="margin:0" data-copy="${links.channel}" data-copy-msg="Ссылка на Telegram скопирована">${svg('copy')} Ссылка ТГ</button><a class="secondary" style="margin:0" href="${shareUrl}" data-link="${shareUrl}">${svg('share')} Поделиться</a></div>${ext('Канал в Telegram',links.channel,'tg')}${ext('Сообщество ВКонтакте',links.vk,'external',true)}${ext('Канал на YouTube',links.youtube,'play',true)}<h2 class="section-title">АНО «Праздник с любовью»</h2><div class="stack"><a class="listrow" href="${links.anoApp}" data-link="${links.anoApp}"><span class="glyph" style="background:#fceff1;color:#c7293b">${svg('home')}</span><span class="rowtext"><strong>Навигатор АНО «Праздник с любовью»</strong><small>t.me/ano_prazdnik_bot/app · Мини-приложение</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoSite}" data-link="${links.anoSite}"><span class="glyph">${svg('about')}</span><span class="rowtext"><strong>Сайт АНО «Праздник с любовью»</strong><small>emirova.ru/ano</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoTg}" data-link="${links.anoTg}"><span class="glyph">${svg('tg')}</span><span class="rowtext"><strong>Telegram-канал АНО</strong><small>Новости концертов и проектов</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoVk}" data-link="${links.anoVk}"><span class="glyph">${svg('external')}</span><span class="rowtext"><strong>ВКонтакте АНО</strong><small>vk.ru/prazdnik_s_lubovyu</small></span><span class="chev">${svg('chev')}</span></a><a class="listrow" href="${links.anoYt}" data-link="${links.anoYt}"><span class="glyph">${svg('play')}</span><span class="rowtext"><strong>YouTube-канал АНО</strong><small>Выступления и репортажи</small></span><span class="chev">${svg('chev')}</span></a></div>`;
+}
 
-function question(){return heading('question','Частые вопросы и форма обращения')+`<div class="faq"><details><summary>Как присоединиться к партии в своём регионе?</summary><div class="faq-body">Откройте раздел «Регионы» — там собраны активные ссылки на паблики ВКонтакте и Rutube-каналы отделений по всей стране, либо отправьте заявку через форму ниже.</div></details><details><summary>Как предложить общественную инициативу?</summary><div class="faq-body">Выберите тему «Предложить инициативу» в форме ниже, укажите ваш регион и кратко опишите идею — обращение сразу попадёт в рабочую группу партии.</div></details><details><summary>Где ознакомиться с программой и уставом?</summary><div class="faq-body">Полные тексты программы и устава доступны прямо в этом приложении в разделе «Документы» с удобным оглавлением и поиском.</div></details></div><section class="card"><h2>Задать вопрос партии</h2><p>Заполните короткую форму — текст обращения сформируется автоматически.</p><form class="qform" id="qform"><div class="qfield"><label for="qTopic">Тема обращения</label><select id="qTopic"><option>Присоединиться к команде в регионе</option><option>Предложить общественную инициативу</option><option>Вопрос о партии и документах</option><option>СМИ и сотрудничество</option><option>Другой вопрос</option></select></div><div class="qfield"><label for="qReg">Ваш регион</label><select id="qReg"><option value="Не указан">Выберите регион (необязательно)</option>${REGIONS_DATA.map(r=>`<option value="${esc(r.label)}">${esc(r.label)}</option>`).join('')}</select></div><div class="qfield"><label for="qName">Ваше имя</label><input id="qName" type="text" placeholder="Например, Алексей" autocomplete="name"></div><div class="qfield"><label for="qContact">Контакт для ответа (Telegram @ник, телефон или e-mail)</label><input id="qContact" type="text" placeholder="@username или +7..."></div><div class="qfield"><label for="qMsg">Ваш вопрос или предложение</label><textarea id="qMsg" placeholder="Напишите суть обращения..." required></textarea></div><button class="primary" type="submit">${svg('mail')} Отправить на почту партии</button><button class="secondary" type="button" id="qVkBtn">${svg('external')} Скопировать и написать в ВК</button></form></section><div class="card"><h2>Прямая связь</h2>${ext('Написать в сообщения ВК',links.vkMsg,'external')}${ext('Позвонить: +7 (981) 210-50-17','tel:+79812105017','contacts',true)}</div>`}
+function question(){
+  const faqItems=[
+    ['Как присоединиться к партии в своём регионе?','Откройте раздел «Регионы» — там собраны активные ссылки на паблики ВКонтакте и Rutube-каналы отделений по всей стране, либо отправьте заявку через форму ниже.'],
+    ['Как предложить общественную инициативу?','Выберите тему «Предложить общественную инициативу» в форме ниже, укажите ваш регион и кратко опишите идею — обращение сразу попадёт в рабочую группу партии.'],
+    ['Где ознакомиться с программой и уставом?','Полные тексты программы и устава доступны прямо в этом приложении в разделе «Документы» с удобным оглавлением и поиском.']
+  ];
+  return heading('question','Частые вопросы и форма обращения')+`<div class="faq">${faqItems.map(([q,a],i)=>`<div class="faq-item ${i===0?'open':''}"><button type="button" class="faq-q" aria-expanded="${i===0?'true':'false'}"><span>${q}</span><span class="plus">+</span></button><div class="faq-a-wrap"><div class="faq-a-inner"><div class="faq-a">${a}</div></div></div></div>`).join('')}</div><section class="card"><h2>Задать вопрос партии</h2><p>Заполните короткую форму — текст обращения сформируется автоматически.</p><form class="qform" id="qform"><div class="qfield"><label for="qTopic">Тема обращения</label><select id="qTopic"><option>Присоединиться к команде в регионе</option><option>Предложить общественную инициативу</option><option>Вопрос о партии и документах</option><option>СМИ и сотрудничество</option><option>Другой вопрос</option></select></div><div class="qfield"><label for="qReg">Ваш регион</label><select id="qReg"><option value="Не указан">Выберите регион (необязательно)</option>${REGIONS_DATA.map(r=>`<option value="${esc(r.label)}">${esc(r.label)}</option>`).join('')}</select></div><div class="qfield"><label for="qName">Ваше имя</label><input id="qName" type="text" placeholder="Например, Алексей" autocomplete="name"></div><div class="qfield"><label for="qContact">Контакт для ответа (Telegram @ник, телефон или e-mail)</label><input id="qContact" type="text" placeholder="@username или +7..."></div><div class="qfield"><label for="qMsg">Ваш вопрос или предложение</label><textarea id="qMsg" placeholder="Напишите суть обращения..." required></textarea></div><button class="primary" type="submit">${svg('mail')} Отправить на почту партии</button><button class="secondary" type="button" id="qVkBtn">${svg('external')} Скопировать и написать в ВК</button></form></section><div class="card"><h2>Прямая связь</h2>${ext('Написать в сообщения ВК',links.vkMsg,'external')}${ext('Позвонить: +7 (981) 210-50-17','tel:+79812105017','contacts',true)}</div>`;
+}
 
-function pressView(){return heading('press',PRESS_ITEMS.length+' материалов · федеральные и региональные издания')+`<div class="press-list">${PRESS_ITEMS.map(p=>`<article class="press-card"><div class="press-top"><span class="press-tag">${esc(p.tag)}</span><span class="press-date">${esc(p.date)}</span></div><div class="press-outlet">${esc(p.outlet)}</div><h2>${esc(p.title)}</h2><p class="press-lead">${esc(p.lead)}</p><img class="press-thumb" src="${p.img}" alt="${esc(p.title)}" loading="lazy" data-zoom="${p.img}"><details class="press-details"><summary>Читать полный текст публикации ▾</summary><div class="press-text">${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}</div></details>${p.links.length?`<div class="press-links">${p.links.map(l=>`<a class="press-link" href="${esc(l.url)}" data-link="${esc(l.url)}">${svg('external')} ${esc(l.label)}</a>`).join('')}</div>`:''}</article>`).join('')}</div>`}
+function pressView(){
+  const filtered=PRESS_ITEMS.filter(p=>pressFilter==='all'||(pressFilter==='rg'?p.id.startsWith('rg_'):!p.id.startsWith('rg_')));
+  return heading('press','Федеральные и региональные издания')+`<div class="press-filters" role="tablist"><button type="button" class="press-filter ${pressFilter==='all'?'active':''}" data-pfilter="all">Все публикации</button><button type="button" class="press-filter ${pressFilter==='region'?'active':''}" data-pfilter="region">Региональные СМИ</button><button type="button" class="press-filter ${pressFilter==='rg'?'active':''}" data-pfilter="rg">Российская газета</button></div><div class="press-list">${filtered.map(p=>`<article class="press-card"><div class="press-top"><span class="press-tag">${esc(p.tag)}</span><span class="press-date">${esc(p.date)}</span></div><div class="press-outlet">${esc(p.outlet)}</div><h2>${esc(p.title)}</h2><p class="press-lead">${esc(p.lead)}</p><div class="press-thumb-wrap" data-zoom="${p.img}" data-zoom-cap="${esc(p.outlet)}"><img class="press-thumb" src="${p.img}" alt="${esc(p.title)}" loading="lazy"><span class="zoom-cue">${svg('zoom')} Увеличить</span></div><div class="press-acc"><button type="button" class="press-acc-btn" aria-expanded="false"><span>Читать полный текст публикации</span><span class="press-acc-ico" aria-hidden="true">▾</span></button><div class="press-acc-wrap"><div class="press-acc-inner"><div class="press-text">${p.body.map(b=>`<p>${esc(b)}</p>`).join('')}</div></div></div></div>${p.links.length?`<div class="press-links">${p.links.map(l=>`<a class="press-link" href="${esc(l.url)}" data-link="${esc(l.url)}">${svg('external')} ${esc(l.label)}</a>`).join('')}</div>`:''}</article>`).join('')}</div>`;
+}
 
-function regionView(){return heading('regions',REGIONS_DATA.length+' регионов · ВКонтакте и Rutube')+`<div class="region-intro"><div class="region-total">${REGIONS_DATA.length}</div><div><strong>Регионов России</strong><p>Переходите напрямую в паблик ВКонтакте и Rutube-канал своего региона.</p></div></div><div class="region-searchwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4 4"/></svg><label class="sr" for="region-search">Поиск по названию региона</label><input id="region-search" type="search" placeholder="Найти регион (например, Рязань, Москва, ХМАО)" autocomplete="off"><button class="clearbtn hide" id="regclear" type="button" aria-label="Очистить поиск">✕</button></div><p class="region-status" id="region-status" aria-live="polite">Все регионы · ${REGIONS_DATA.length}</p><ul class="region-list" id="region-list">${REGIONS_DATA.map(r=>`<li class="region-item" data-search="${esc((r.name+' '+r.label).toLowerCase())}"><div class="region-left"><span class="region-pin" aria-hidden="true">${svg('regions')}</span><span>${esc(r.label)}</span></div><div class="rlinks">${r.vk?`<a class="rpill vk" href="${esc(r.vk)}" data-link="${esc(r.vk)}">${svg('external')} ВКонтакте</a>`:''}${r.rt?`<a class="rpill rt" href="${esc(r.rt)}" data-link="${esc(r.rt)}">${svg('play')} Rutube</a>`:''}</div></li>`).join('')}</ul><p class="region-empty hide" id="region-empty">По вашему запросу ничего не найдено.</p><button class="secondary region-contact" data-go="question">${svg('question')} Присоединиться к команде в регионе</button>`}
+function regionView(){return heading('regions','ВКонтакте и Rutube по всей стране')+`<div class="region-intro"><span class="region-badge-ico" aria-hidden="true">${svg('regions')}</span><div><strong>Регионы России</strong><p>Переходите напрямую в паблик ВКонтакте и Rutube-канал своего региона.</p></div></div><div class="region-searchwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4 4"/></svg><label class="sr" for="region-search">Поиск по названию региона</label><input id="region-search" type="search" placeholder="Найти регион (например, Рязань, Москва, ХМАО)" autocomplete="off"><button class="clearbtn hide" id="regclear" type="button" aria-label="Очистить поиск">✕</button></div><p class="region-status" id="region-status" aria-live="polite">Все регионы в каталоге</p><ul class="region-list" id="region-list">${REGIONS_DATA.map(r=>`<li class="region-item" data-search="${esc((r.name+' '+r.label).toLowerCase())}"><div class="region-left"><span class="region-pin" aria-hidden="true">${svg('regions')}</span><span>${esc(r.label)}</span></div><div class="rlinks">${r.vk?`<a class="rpill vk" href="${esc(r.vk)}" data-link="${esc(r.vk)}">${svg('external')} ВКонтакте</a>`:''}${r.rt?`<a class="rpill rt" href="${esc(r.rt)}" data-link="${esc(r.rt)}">${svg('play')} Rutube</a>`:''}</div></li>`).join('')}</ul><p class="region-empty hide" id="region-empty">По вашему запросу ничего не найдено.</p><button class="secondary region-contact" data-go="question">${svg('question')} Присоединиться к команде в регионе</button>`}
 
 function bindRegionSearch(){
   const inp=document.querySelector('#region-search'), list=document.querySelector('#region-list'), status=document.querySelector('#region-status'), emptyEl=document.querySelector('#region-empty'), clr=document.querySelector('#regclear');
@@ -644,7 +789,7 @@ function bindRegionSearch(){
       item.classList.toggle('hide',!match);
       if(match)count++;
     }
-    status.textContent=q?'Найдено: '+count+' из '+REGION_NAMES.length:'Все регионы · '+REGION_NAMES.length;
+    status.textContent=q?'Найдено: '+count:'Все регионы в каталоге';
     list.classList.toggle('hide',count===0);
     emptyEl.classList.toggle('hide',count!==0);
   };
@@ -714,15 +859,15 @@ function updateScrollUI(){
 }
 window.addEventListener('scroll',updateScrollUI,{passive:true});
 
-function render(){
+function render(dir='fade',restoreY=0){
   app.classList.toggle('is-detail',current!=='home');
   document.querySelector('#headerSub').textContent=current==='home'?'Навигатор':names[current];
-  view.classList.remove('view-enter');
+  view.classList.remove('view-enter','anim-in-right','anim-in-left','anim-fade');
   void view.offsetWidth;
   view.innerHTML=pages[current]();
-  view.classList.add('view-enter');
-  document.querySelector('#nav').innerHTML=navItems.map(([id,label])=>`<button class="navitem ${(id===current||(id==='home'&&['about','leader','regions','press'].includes(current))||(id==='docs'&&['program','charter'].includes(current))||(id==='contacts'&&current==='question'))?'active':''}" data-go="${id}"><span class="navpill">${svg(id)}</span><span>${label}</span></button>`).join('');
-  window.scrollTo({top:0,behavior:'instant'});
+  view.classList.add(dir==='forward'?'anim-in-right':dir==='back'?'anim-in-left':'anim-fade');
+  document.querySelector('#nav').innerHTML=navItems.map(([id,label])=>`<button class="navitem ${(id===current||(id==='home'&&['about','leader','regions','press'].includes(current))||(id==='docs'&&['program','charter'].includes(current))||(id==='contacts'&&current==='question'))?'active':''}" data-tab="${id}"><span class="navpill">${svg(id)}</span><span>${label}</span></button>`).join('');
+  window.scrollTo({top:restoreY,behavior:'instant'});
   updateScrollUI();
   const t=tg();
   if(t){try{if(current==='home')t.BackButton.hide();else t.BackButton.show()}catch{}}
@@ -758,29 +903,32 @@ function bindQuestionForm(){
   });
 }
 
-function go(id,pushHist=true){
+function go(id,isTab=false){
   if(!pages[id]||id===current)return;
   haptic();
-  previous.push(current);
+  scrollPos[current]=window.scrollY||0;
+  if(isTab){previous=[]}else{previous.push(current)}
   current=id;
-  if(pushHist){try{history.pushState({page:id},'',id==='home'?'#':'#'+id)}catch{}}
-  render();
+  try{history.pushState({page:id},'',id==='home'?'#':'#'+id)}catch{}
+  render(isTab?'fade':'forward',0);
 }
 function back(){
   haptic();
-  if(previous.length){current=previous.pop();render()}
-  else if(current!=='home'){current='home';render()}
+  const prev=previous.length?previous.pop():'home';
+  if(prev===current&&current==='home')return;
+  current=prev;
+  render('back',scrollPos[current]||0);
 }
 function toHome(){
   if(current==='home')return;
   haptic();
   previous=[];current='home';
   try{history.pushState({page:'home'},'','#')}catch{}
-  render();
+  render('back',scrollPos.home||0);
 }
 window.addEventListener('popstate',e=>{
   const target=e.state?.page||(location.hash.replace(/^#/,'')||'home');
-  if(pages[target]&&target!==current){current=target;previous=[];render()}
+  if(pages[target]&&target!==current){current=target;previous=[];render('back',scrollPos[target]||0)}
 });
 
 function toast(s){
@@ -808,11 +956,31 @@ function showRgal(idx){
   document.querySelector('#lightbox').classList.add('open');
 }
 document.addEventListener('click',async e=>{
+  const faqBtn=e.target.closest('.faq-q');
+  if(faqBtn){
+    haptic();
+    const item=faqBtn.closest('.faq-item'), wasOpen=item.classList.contains('open');
+    view.querySelectorAll('.faq-item.open').forEach(el=>{el.classList.remove('open');el.querySelector('.faq-q').setAttribute('aria-expanded','false')});
+    if(!wasOpen){item.classList.add('open');faqBtn.setAttribute('aria-expanded','true')}
+    return;
+  }
+  const pacc=e.target.closest('.press-acc-btn');
+  if(pacc){
+    haptic();
+    const box=pacc.closest('.press-acc'), open=box.classList.toggle('open');
+    pacc.setAttribute('aria-expanded',String(open));
+    return;
+  }
+  const pf=e.target.closest('[data-pfilter]');
+  if(pf){
+    haptic();pressFilter=pf.dataset.pfilter;render('fade',0);return;
+  }
   const rg=e.target.closest('[data-rgal]');if(rg){haptic();showRgal(Number(rg.dataset.rgal));return}
-  const z=e.target.closest('[data-zoom]');if(z){haptic();rgalIdx=-1;const lb=document.querySelector('#lightbox');document.querySelector('#lbImg').src=z.dataset.zoom;document.querySelector('#lbCap').textContent='';document.querySelector('#lbNav').classList.add('hide');lb.classList.add('open');return}
-  const el=e.target.closest('[data-go],[data-link],[data-jump],[data-copy],[data-top],[data-font]');
+  const z=e.target.closest('[data-zoom]');if(z){haptic();rgalIdx=-1;const lb=document.querySelector('#lightbox');document.querySelector('#lbImg').src=z.dataset.zoom;document.querySelector('#lbCap').textContent=z.dataset.zoomCap||'';document.querySelector('#lbNav').classList.add('hide');lb.classList.add('open');return}
+  const el=e.target.closest('[data-tab],[data-go],[data-link],[data-jump],[data-copy],[data-top],[data-font]');
   if(!el)return;
-  if(el.dataset.go){e.preventDefault();go(el.dataset.go)}
+  if(el.dataset.tab){e.preventDefault();go(el.dataset.tab,true)}
+  else if(el.dataset.go){e.preventDefault();go(el.dataset.go,false)}
   else if(el.dataset.jump){
     const toc=document.querySelector('#toc');if(toc)toc.open=false;
     document.getElementById(el.dataset.jump)?.scrollIntoView({behavior:'smooth'});
@@ -826,7 +994,7 @@ document.addEventListener('click',async e=>{
   else if(el.dataset.copy){
     haptic();
     const ok=await copyText(el.dataset.copy);
-    toast(ok?'Адрес скопирован':'Адрес: '+el.dataset.copy);
+    toast(ok?(el.dataset.copyMsg||'Скопировано'):el.dataset.copy);
   }
   else if(el.dataset.link){
     const u=el.dataset.link, t=tg();
@@ -840,11 +1008,31 @@ document.addEventListener('click',async e=>{
   }
 });
 
+let theme='light';
+function applyTheme(next,save=false){
+  theme=next==='dark'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',theme);
+  const btn=document.querySelector('#themeBtn');if(btn)btn.innerHTML=svg(theme==='dark'?'sun':'moon');
+  const bg=theme==='dark'?'#0b1322':'#f4f7fc', hdr=theme==='dark'?'#0d1626':'#ffffff';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',hdr);
+  const t=tg();
+  if(t){try{t.setHeaderColor(hdr);t.setBackgroundColor(bg);if(t.setBottomBarColor)t.setBottomBarColor(hdr)}catch{}}
+  if(save){try{localStorage.setItem('semya_theme',theme)}catch{}}
+}
+function detectTheme(){
+  const p=new URLSearchParams(location.search).get('theme');
+  if(p==='dark'||p==='light')return p;
+  try{const s=localStorage.getItem('semya_theme');if(s==='dark'||s==='light')return s}catch{}
+  const t=tg();
+  if(t?.colorScheme)return t.colorScheme;
+  return matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+}
 document.querySelector('#back').innerHTML=svg('back');
 document.querySelector('#home').innerHTML=svg('home');
 fabTop.innerHTML=svg('up');
 document.querySelector('#back').onclick=back;
 document.querySelector('#home').onclick=toHome;
+document.querySelector('#themeBtn').onclick=()=>{haptic();applyTheme(theme==='dark'?'light':'dark',true)};
 document.querySelector('#lbClose').onclick=()=>document.querySelector('#lightbox').classList.remove('open');
 document.querySelector('#lbPrev').onclick=()=>{if(rgalIdx>=0){haptic();showRgal(rgalIdx-1)}};
 document.querySelector('#lbNext').onclick=()=>{if(rgalIdx>=0){haptic();showRgal(rgalIdx+1)}};
@@ -872,17 +1060,16 @@ function initTelegram(){
     initialized=true;
     try{
       t.ready();t.expand();
-      t.setHeaderColor('#ffffff');
-      t.setBackgroundColor('#f4f7fc');
-      if(t.setBottomBarColor)t.setBottomBarColor('#ffffff');
       t.BackButton.onClick(back);
+      t.onEvent?.('themeChanged',()=>{try{if(!localStorage.getItem('semya_theme'))applyTheme(t.colorScheme)}catch{applyTheme(t.colorScheme)}});
     }catch{}
   }
+  applyTheme(detectTheme());
 }
 document.documentElement.style.setProperty('--brand-mark','url("'+LOGO+'")');
 current=resolveInitialPage();
 try{history.replaceState({page:current},'',current==='home'?'#':'#'+current)}catch{}
-initTelegram();render();
+initTelegram();render('fade',0);
 window.addEventListener('load',initTelegram);
 setTimeout(initTelegram,700);
 </script>
